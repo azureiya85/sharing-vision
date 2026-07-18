@@ -1,45 +1,44 @@
-# Sharing Vision - Article Backend
+# Sharing Vision - Backend Artikel
 
-Go backend for the "Post Article" use case: MySQL storage, migration-managed schema,
-and a REST API for creating, listing, reading, updating, and deleting articles.
+Backend Go untuk *use case* "Post Article": penyimpanan menggunakan MySQL, manajemen skema dengan migrasi, dan REST API untuk membuat, menampilkan daftar, membaca, mengubah, serta menghapus artikel.
 
-## Stack
+## Stack Teknologi
 
 - **Router:** [chi](https://github.com/go-chi/chi)
-- **DB access:** [sqlx](https://github.com/jmoiron/sqlx) + [go-sql-driver/mysql](https://github.com/go-sql-driver/mysql)
-- **Migrations:** [golang-migrate](https://github.com/golang-migrate/migrate)
-- **Validation:** [go-playground/validator](https://github.com/go-playground/validator)
+- **Akses DB:** [sqlx](https://github.com/jmoiron/sqlx) + [go-sql-driver/mysql](https://github.com/go-sql-driver/mysql)
+- **Migrasi:** [golang-migrate](https://github.com/golang-migrate/migrate)
+- **Validasi:** [go-playground/validator](https://github.com/go-playground/validator)
 - **CORS:** [rs/cors](https://github.com/rs/cors)
-- **Env loading:** [joho/godotenv](https://github.com/joho/godotenv)
+- **Load Env:** [joho/godotenv](https://github.com/joho/godotenv)
 
-## Project structure
+## Struktur Proyek
 
-```
+```text
 backend/
-├── cmd/server/main.go          # entrypoint, route wiring
+├── cmd/server/main.go         # entrypoint, pengaturan rute (routing)
 ├── internal/
-│   ├── config/                 # env var loading
-│   ├── database/                # MySQL connection pool
-│   ├── models/                  # Post struct + request DTO + validation tags
-│   ├── repository/              # SQL queries (create/list/get/update/delete)
-│   ├── handlers/                 # HTTP handlers, JSON responses, validation messages
-│   └── middleware/              # CORS
-├── migrations/                  # golang-migrate SQL files
-├── postman/                     # Postman collection
+│   ├── config/                # memuat variabel environment
+│   ├── database/              # connection pool MySQL
+│   ├── models/                # struct Post + request DTO + tag validasi
+│   ├── repository/            # query SQL (create/list/get/update/delete)
+│   ├── handlers/              # HTTP handler, response JSON, pesan validasi
+│   └── middleware/            # CORS
+├── migrations/                # file SQL untuk golang-migrate
+├── postman/                   # koleksi Postman
 ├── .env.example
 └── go.mod
 ```
 
-## Setup
+## Persiapan
 
-### 1. Install dependencies
+### 1. Instal dependensi
 
 ```bash
 cd backend
 go mod download
 ```
 
-### 2. Create the database and a user
+### 2. Buat database dan user
 
 ```sql
 CREATE DATABASE article;
@@ -48,39 +47,37 @@ GRANT ALL PRIVILEGES ON article.* TO 'article_user'@'localhost';
 FLUSH PRIVILEGES;
 ```
 
-(Adjust credentials to your own setup — just keep them in sync with `.env`.)
-
-### 3. Configure environment
+### 3. Konfigurasi environment
 
 ```bash
 cp .env.example .env
 ```
 
-Defaults already match the SQL above (`article_user` / `article_pass` / `article` on `127.0.0.1:3306`).
+Nilai default pada file ini sudah sesuai dengan SQL di atas (`article_user` / `article_pass` / `article` pada `127.0.0.1:3306`).
 
-### 4. Run the migration
+### 4. Jalankan migrasi
 
-Install the `migrate` CLI once (if you don't have it):
+Instal CLI `migrate`:
 
 ```bash
 go install -tags 'mysql' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
 ```
 
-Then create the `posts` table:
+Kemudian buat tabel posts:
 
 ```bash
 migrate -path migrations -database "mysql://article_user:article_pass@tcp(127.0.0.1:3306)/article" up
 ```
 
-To roll back: swap `up` for `down`.
+Untuk roll-back: ubah `up` jadi `down`.
 
-### 5. Run the server
+### 5. Jalankan server
 
 ```bash
 go run ./cmd/server
 ```
 
-Server starts on `:8080` (configurable via `APP_PORT`). You should see:
+Server dimulai pada `:8080` (konfigurasi via `APP_PORT`). Anda akan melihat:
 
 ```
 connected to MySQL
@@ -89,48 +86,25 @@ server listening on :8080
 
 ## Endpoints
 
-| # | Method | URL | Description |
+| # | Metode | URL | Deskripsi |
 |---|--------|-----|-------------|
-| 1 | POST | `/article/` | Create an article |
-| 2 | GET | `/article/{limit}/{offset}` | List articles, paginated |
-| 3 | GET | `/article/{id}` | Get a single article |
-| 4 | PUT / PATCH / POST | `/article/{id}` | Update an article |
-| 5 | DELETE | `/article/{id}` | Delete an article |
+| 1 | POST | `/article/` | Membuat artikel baru |
+| 2 | GET | `/article/{limit}/{offset}` | Menampilkan daftar artikel dengan paginasi |
+| 3 | GET | `/article/{id}` | Menampilkan data satu artikel |
+| 4 | PUT / PATCH / POST | `/article/{id}` | Meng-update sebuah artikel |
+| 5 | DELETE | `/article/{id}` | Menghapus sebuah artikel |
 
-### A note on the spec's method table
-
-The assignment lists **POST** as an allowed method for both row 4 (update) and row 5
-(delete), on the exact same URL (`/article/{id}`). A single method+path pair can only
-route to one handler, so POST couldn't literally do both. This implementation registers:
-
-- `PUT`, `PATCH`, and `POST` → update (covers row 4 fully, since POST is explicitly listed there)
-- `DELETE` → delete (the semantically correct verb, and the only one row 5 could keep
-  once POST was claimed by update)
-
-If your grading script specifically expects `POST /article/{id}` to delete, let me know
-and I can swap the mapping — but it can only be one or the other.
-
-### Validation rules (enforced on create and update)
+### Aturan Validasi
 
 | Field | Rule |
 |---|---|
-| `title` | required, min 20 characters |
-| `content` | required, min 200 characters |
-| `category` | required, min 3 characters |
-| `status` | required, one of `publish`, `draft`, `thrash` |
+| `title` | wajib diisi, minimal 20 karakter |
+| `content` | wajib diisi, minimal 200 karakter |
+| `category` | wajib diisi, minimal 3 karakter |
+| `status` | wajib diisi, antara `publish`, `draft`, `thrash` |
 
-Failing validation returns `422 Unprocessable Entity` with an `errors` array describing
-every failing field (not just the first one).
+Jika validasi gagal, API akan mengembalikan status `422 Unprocessable Entity` beserta array errors yang mendeskripsikan setiap field yang tidak memenuhi syarat (bukan hanya kesalahan pertama yang ditemukan).
 
-## Testing with Postman
+## Pengujian dengan Postman
 
-Import `postman/Sharing-Vision-Article-API.postman_collection.json`. It uses a
-`base_url` collection variable (defaults to `http://localhost:8080`) and includes a
-request for every endpoint above, with pre-filled valid JSON bodies for create/update.
-
-## Verified end-to-end
-
-This backend was built and run against a live MySQL instance during development:
-migration applied cleanly, all 5 endpoints tested via curl (create, paginated list,
-get-by-id, update via PUT/PATCH/POST, delete), validation errors confirmed for all 4
-rules, and 404s confirmed for get/update/delete on non-existent IDs.
+Impor file `postman/Sharing-Vision-Article-API.postman_collection.json`. Koleksi ini menggunakan variabel `base_url` (secara bawaan diatur ke `http://localhost:8080`) dan mencakup satu 'request' untuk setiap endpoint di atas, dengan body JSON valid yang sudah terisi otomatis untuk proses create/update.

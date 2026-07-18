@@ -1,9 +1,13 @@
+// frontend/app/articles/[id]/page.tsx
 import { notFound } from "next/navigation";
+import { Post } from "@/lib/types";
+import ArticleLayout from "@/components/templates/ArticleLayout";
+import ArticleView from "@/components/organisms/ArticleView";
 
-// Server-side fetch to get the specific article by ID
-async function getArticle(id: string) {
+// Fetch the specific article
+async function getArticle(id: string): Promise<Post | null> {
   const res = await fetch(`http://localhost:8080/article/${id}`, {
-    cache: "no-store"
+    cache: "no-store",
   });
 
   if (!res.ok) {
@@ -14,28 +18,48 @@ async function getArticle(id: string) {
   return res.json();
 }
 
-export default async function ArticlePreviewPage({
-  params
+// Fetch all articles to determine Next/Previous neighbors
+async function getPublishedArticles(): Promise<Post[]> {
+  const res = await fetch(`http://localhost:8080/article/200/0`, {
+    cache: "no-store",
+  });
+
+  if (!res.ok) return [];
+
+  const allPosts: Post[] = await res.json();
+  return allPosts.filter((p) => p.status === "publish");
+}
+
+export default async function ArticlePage({
+  params,
 }: {
-  params: Promise<{ id: string }>
+  params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const article = await getArticle(id);
 
-  if (!article) {
+  // Fetch data in parallel for speed
+  const [article, publishedArticles] = await Promise.all([
+    getArticle(id),
+    getPublishedArticles()
+  ]);
+
+  // If article doesn't exist or isn't published, throw a 404
+  if (!article || article.status !== "publish") {
     notFound();
   }
 
+  // Find neighbors for Previous/Next buttons
+  const currentIndex = publishedArticles.findIndex((p) => p.id.toString() === id);
+  const nextArticle = currentIndex > 0 ? publishedArticles[currentIndex - 1] : null;
+  const prevArticle = currentIndex < publishedArticles.length - 1 ? publishedArticles[currentIndex + 1] : null;
+
   return (
-    <div className="min-h-screen bg-bg flex items-center justify-center p-8">
-      <div className="w-full max-w-2xl rounded-lg border border-border bg-surface p-12 text-center shadow-sm">
-        <h1 className="mb-4 text-2xl font-bold text-ink">
-          Under Construction: {article.title}
-        </h1>
-        <p className="text-sm text-muted">
-          Viewing article ID: {id} | Category: {article.category}
-        </p>
-      </div>
-    </div>
+    <ArticleLayout>
+      <ArticleView
+        article={article}
+        prevArticle={prevArticle}
+        nextArticle={nextArticle}
+      />
+    </ArticleLayout>
   );
 }

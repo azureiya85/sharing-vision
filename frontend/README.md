@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Sharing Vision - Frontend Artikel
 
-## Getting Started
+Aplikasi antarmuka web (Frontend) untuk *use case* "Post Article" pada portal Sharing Vision. Aplikasi ini menyediakan *dashboard* bagi pengguna untuk mengelola artikel (membuat, melihat pratinjau, mengubah, dan menghapus) dengan antarmuka yang modern, responsif, dan rapi.
 
-First, run the development server:
+## Stack Teknologi
+
+- **Framework:** [Next.js](https://nextjs.org/) (App Router, React 19)
+- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
+- **Arsitektur UI:** [Atomic Design](https://bradfrost.com/blog/post/atomic-web-design/) (Atoms, Molecules, Organisms, Templates)
+- **Komponen Ekstra:**
+  - Ikonografi menggunakan [Lucide React](https://lucide.dev/)
+  - Sistem Notifikasi (Toast) menggunakan [Sonner](https://sonner.emilkowal.ski/)
+  - Komponen aksesibilitas diadaptasi dari [Shadcn UI](https://ui.shadcn.com/)
+
+## Fitur Utama
+
+1. **Dashboard Manajemen Artikel (All Posts):**
+   - Menampilkan daftar artikel dalam format tabel interaktif.
+   - Dilengkapi *Tabs* untuk memfilter artikel berdasarkan status: `Published`, `Draft`, dan `Thrash`.
+   - Mendukung sistem *Pagination* (Paginasi) secara lokal pada tabel.
+2. **Formulir Artikel (Add New / Edit):**
+   - Formulir dinamis untuk membuat atau memperbarui artikel.
+   - Validasi ketat di sisi klien menyesuaikan aturan backend (Minimal karakter untuk judul, konten, dan kategori).
+   - Opsi tombol untuk menyimpan sebagai `Publish` atau `Draft`.
+3. **Pratinjau Publik (Preview):**
+   - Tab khusus yang hanya menampilkan daftar artikel dengan status *Published*.
+   - Aksi *View* untuk melihat tampilan utuh suatu artikel.
+4. **Halaman Baca Artikel (Article View):**
+   - Halaman dinamis khusus untuk membaca artikel secara utuh (`/articles/[id]`).
+   - Terdapat navigasi otomatis ke artikel *Published* sebelumnya atau selanjutnya (Next/Previous).
+5. **Alur Penghapusan (Soft & Hard Delete):**
+   - Menghapus artikel aktif akan memindahkannya ke tab *Trash* (Ubah status, *Soft Delete*).
+   - Menghapus artikel di tab *Trash* akan memunculkan *Pop-up/Modal Confirmation* sebelum menghapus data dari database secara permanen (*Hard Delete*).
+6. **Notifikasi Interaktif:**
+   - Umpan balik aksi (Sukses, Gagal, Validasi) disampaikan menggunakan notifikasi *Toast* di pojok kanan bawah layar.
+
+## Struktur Direktori
+
+```text
+frontend/
+├── app/                      # Next.js App Router (Halaman Utama & Rute Dinamis)
+│   ├── articles/[id]/        # Halaman Pratinjau Artikel (Article View)
+│   ├── globals.css           # Variabel Tema & Konfigurasi Tailwind CSS
+│   ├── layout.tsx            # Root Layout (Menyimpan Provider & Toaster)
+│   └── page.tsx              # Halaman Dashboard Utama
+├── components/               # Hierarki Komponen UI (Atomic Design)
+│   ├── atoms/                # Elemen dasar (Button, IconButton, ScrollToTop)
+│   ├── molecules/            # Gabungan elemen (Form, Table, Tabs, Pagination, PopUp)
+│   ├── organisms/            # Blok fungsional besar (AllPosts, BlogForm, BlogPreview, ArticleView)
+│   └── templates/            # Tata letak halaman (MainLayout, ArticleLayout)
+├── lib/                      # Kumpulan Utils
+│   ├── api.ts                # Wrapper pemanggilan fetch() ke Backend
+│   └── types.ts              # Definisi interface TypeScript (Post, PostRequest, dsb)
+```
+
+## Persiapan & Instalasi
+
+### 1. Kebutuhan Sistem
+
+Pastikan Anda sudah menginstal Node.js versi terbaru (disarankan versi 18+).
+
+### 2. Instal dependensi
+
+```bash
+cd frontend
+npm install
+# atau menggunakan package manager lain: yarn install / pnpm install
+```
+
+### 3. Konfigurasi Environment
+
+Buat file .env.local di root direktori frontend dan tambahkan URL Backend API Anda:
+
+```text
+NEXT_PUBLIC_API_URL=http://localhost:8080
+```
+
+### 4.Jalankan Aplikasi
+
+Mulai development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Buka http://localhost:3000 pada peramban (browser) Anda untuk melihat dashboard.
+(Pastikan Server Backend Go Anda juga sedang berjalan di port 8080 agar data dapat dimuat).
