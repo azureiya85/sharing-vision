@@ -1,0 +1,113 @@
+{
+	"info": {
+		"name": "Sharing Vision - Article API",
+		"description": "Backend test - Post Article use case. Base URL uses {{base_url}} variable (default http://localhost:8080).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Create Article",
+			"request": {
+				"method": "POST",
+				"header": [
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"title\": \"This is a sample article title over twenty chars\",\n  \"content\": \"This is sample article content that must be at least two hundred characters long to pass validation. Padding this out with more filler text so it clears the two hundred character minimum required by the backend validation rules for the content field.\",\n  \"category\": \"Technology\",\n  \"status\": \"publish\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/article/",
+					"host": [ "{{base_url}}" ],
+					"path": [ "article", "" ]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "2. List Articles (paginated)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/article/10/0",
+					"host": [ "{{base_url}}" ],
+					"path": [ "article", "10", "0" ]
+				},
+				"description": "limit=10, offset=0"
+			},
+			"response": []
+		},
+		{
+			"name": "3. Get Article by ID",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/article/1",
+					"host": [ "{{base_url}}" ],
+					"path": [ "article", "1" ]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "4. Update Article by ID (PUT)",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"title\": \"This is an updated article title over twenty chars\",\n  \"content\": \"This is updated sample article content that must be at least two hundred characters long to pass validation. Padding this out with more filler text so it clears the two hundred character minimum required by the backend validation rules.\",\n  \"category\": \"Business\",\n  \"status\": \"draft\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/article/1",
+					"host": [ "{{base_url}}" ],
+					"path": [ "article", "1" ]
+				},
+				"description": "Also accepts PATCH or POST on this same URL, per the assignment spec."
+			},
+			"response": []
+		},
+		{
+			"name": "4b. Update Article by ID (PATCH)",
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"title\": \"This is a patched article title over twenty chars\",\n  \"content\": \"This is patched sample article content that must be at least two hundred characters long to pass validation. Padding this out with more filler text so it clears the two hundred character minimum required by validation.\",\n  \"category\": \"Business\",\n  \"status\": \"draft\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/article/1",
+					"host": [ "{{base_url}}" ],
+					"path": [ "article", "1" ]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "5. Delete Article by ID",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/article/1",
+					"host": [ "{{base_url}}" ],
+					"path": [ "article", "1" ]
+				}
+			},
+			"response": []
+		}
+	]
+}
