@@ -4,7 +4,7 @@ import { LucideIcon } from "lucide-react";
 interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon: LucideIcon;
   label: string;
-  tone?: "default" | "danger";
+  tone?: "default" | "danger" | "edit";
 }
 
 export default function IconButton({
@@ -14,16 +14,19 @@ export default function IconButton({
   className = "",
   ...rest
 }: IconButtonProps) {
-  const toneClasses =
-    tone === "danger"
-      ? "text-muted hover:text-trashed hover:bg-trashed-bg"
-      : "text-muted hover:text-accent hover:bg-bg";
+  let toneClasses = "text-muted hover:text-accent hover:bg-bg";
+
+  if (tone === "danger") {
+    toneClasses = "text-muted hover:text-trashed hover:bg-trashed-bg";
+  } else if (tone === "edit") {
+    toneClasses = "text-muted hover:text-published hover:bg-published-bg";
+  }
 
   return (
     <button
       aria-label={label}
       title={label}
-      className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors ${toneClasses} ${className}`}
+      className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors ${toneClasses} ${className}`}
       {...rest}
     >
       <Icon size={16} strokeWidth={2} aria-hidden="true" />

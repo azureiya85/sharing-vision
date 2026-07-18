@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Button from "@/components/atoms/Button";
+import { toast } from "sonner";
 import Form, { FormValues } from "@/components/molecules/Form";
 import { Post, PostRequest, PostStatus } from "@/lib/types";
 import { createArticle, updateArticle, ApiError } from "@/lib/api";
@@ -52,6 +53,7 @@ export default function BlogForm({ post, onSuccess }: BlogFormProps) {
     const validationErrors = validate(values);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
+      toast.warning("Please fix the errors in the form."); // Form validation toast
       return;
     }
     setErrors({});
@@ -62,14 +64,16 @@ export default function BlogForm({ post, onSuccess }: BlogFormProps) {
     try {
       if (isEditing && post) {
         await updateArticle(post.id, payload);
+        toast.success(`Article successfully updated as ${status}.`); // Success toast
       } else {
         await createArticle(payload);
+        toast.success(`Article successfully created as ${status}.`); // Success toast
       }
       onSuccess();
     } catch (err) {
-      setErrors({
-        general: err instanceof ApiError ? err.messages.join(" · ") : "Something went wrong. Please try again.",
-      });
+      const errorMsg = err instanceof ApiError ? err.messages.join(" · ") : "Something went wrong.";
+      toast.error(errorMsg); // Error toast
+      setErrors({ general: errorMsg });
     } finally {
       setSubmitting(null);
     }

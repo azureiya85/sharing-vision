@@ -40,8 +40,13 @@ export default function Table({ posts, onEdit, onTrash, onView, emptyMessage = "
                     <IconButton icon={Eye} label="View article" onClick={() => onView(post)} />
                   )}
                   {onEdit && (
-                    <IconButton icon={Edit} label="Edit article" onClick={() => onEdit(post)} />
-                  )}
+                                      <IconButton
+                                        icon={Edit}
+                                        label="Edit article"
+                                        tone="edit"
+                                        onClick={() => onEdit(post)}
+                                      />
+                                    )}
                   {onTrash && (
                     <IconButton
                       icon={Trash2}
