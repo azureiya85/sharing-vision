@@ -1,15 +1,16 @@
-import { Edit, Trash2 } from "lucide-react";
+import { Edit, Trash2, Eye } from "lucide-react";
 import IconButton from "@/components/atoms/IconButton";
 import { Post } from "@/lib/types";
 
 interface TableProps {
   posts: Post[];
-  onEdit: (post: Post) => void;
-  onTrash: (post: Post) => void;
+  onEdit?: (post: Post) => void;
+  onTrash?: (post: Post) => void;
+  onView?: (post: Post) => void;
   emptyMessage?: string;
 }
 
-export default function Table({ posts, onEdit, onTrash, emptyMessage = "No articles here yet." }: TableProps) {
+export default function Table({ posts, onEdit, onTrash, onView, emptyMessage = "No articles here yet." }: TableProps) {
   if (posts.length === 0) {
     return (
       <div className="rounded-lg border border-border bg-surface py-16 text-center text-sm text-muted">
@@ -35,13 +36,20 @@ export default function Table({ posts, onEdit, onTrash, emptyMessage = "No artic
               <td className="px-4 py-3 text-muted">{post.category}</td>
               <td className="px-4 py-3">
                 <div className="flex items-center justify-end gap-1">
-                  <IconButton icon={Edit} label="Edit article" onClick={() => onEdit(post)} />
-                  <IconButton
-                    icon={Trash2}
-                    label="Move to trash"
-                    tone="danger"
-                    onClick={() => onTrash(post)}
-                  />
+                  {onView && (
+                    <IconButton icon={Eye} label="View article" onClick={() => onView(post)} />
+                  )}
+                  {onEdit && (
+                    <IconButton icon={Edit} label="Edit article" onClick={() => onEdit(post)} />
+                  )}
+                  {onTrash && (
+                    <IconButton
+                      icon={Trash2}
+                      label="Move to trash"
+                      tone="danger"
+                      onClick={() => onTrash(post)}
+                    />
+                  )}
                 </div>
               </td>
             </tr>

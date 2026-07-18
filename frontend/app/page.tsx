@@ -4,6 +4,7 @@ import { useState } from "react";
 import MainLayout, { Section } from "@/components/templates/MainLayout";
 import AllPosts from "@/components/organisms/AllPosts";
 import BlogForm from "@/components/organisms/BlogForm";
+import BlogPreview from "@/components/organisms/BlogPreview";
 import { Post } from "@/lib/types";
 
 export default function Home() {
@@ -31,11 +32,7 @@ export default function Home() {
     <MainLayout active={section} editingPost={editingPost} onNavigate={handleNavigate}>
       {section === "all-posts" && <AllPosts onEdit={handleEdit} refreshKey={refreshKey} />}
       {section === "form" && <BlogForm post={editingPost} onSuccess={handleFormSuccess} />}
-      {section === "preview" && (
-        <div className="rounded-lg border border-border bg-surface py-16 text-center text-sm text-muted">
-          UNDER CONSTRUCTION
-        </div>
-      )}
+      {section === "preview" && <BlogPreview />}
     </MainLayout>
   );
 }
